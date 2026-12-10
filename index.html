@@ -77,6 +77,8 @@ main{max-width:560px;margin:0 auto;padding:12px 16px 80px;text-align:center}
 .seg{display:flex;gap:8px;margin:14px 0 0}.seg button{flex:1;padding:10px;border-radius:12px;border:2px solid var(--ln);background:var(--card);color:var(--tx);font-weight:800}.seg button.on{border-color:var(--b);color:var(--b)}
 .rdp p{margin:0 0 10px;font-size:.95rem;line-height:1.55}
 #mdA{display:none}
+.why{margin:6px 0;font-size:.92rem}.why .tg{font-size:.7rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;opacity:.7}
+.lf{max-height:62vh;overflow:auto}
 .foot{color:var(--mu);font-size:.78rem;margin-top:28px}
 label.free{font-size:.8rem;color:var(--mu);display:block;margin-top:14px}
 </style>
@@ -89,6 +91,7 @@ label.free{font-size:.8rem;color:var(--mu);display:block;margin-top:14px}
 <main>
 <div class="card" id="info"></div><button class="btn" id="daily">🎲 Treino do dia · 10 questões misturadas</button><div class="seg"><button id="mdA">📖 Apostila</button><button id="mdM">🔀 Misto</button><button id="mdU">📚 Por matéria</button></div><div id="path"></div>
 <button class="btn sec" id="addb" style="margin-top:28px">➕ Adicionar questão de prova anterior</button>
+<button class="btn sec" id="bkb" style="margin-top:12px">💾 Backup do progresso</button>
 <label class="free"><input type="checkbox" id="free"> Modo livre (todas as unidades abertas)</label>
 <p class="foot">Questões originais no estilo de banca, para treino. Confira sempre o edital oficial e a legislação atualizada.</p>
 </main>
@@ -467,6 +470,13 @@ var PREQ=[
 ["Os arts. 9º a 14 do Decreto 7.053/2009 foram revogados pelo Decreto:",["9.894/2019","12.341/2024","678/1992","40/1991","6.949/2009"],0,"O conceito e os princípios foram preservados."]]]
 ];
 var PRE={};PREQ.forEach(function(g){var i=AP.findIndex(function(p){return p.t.indexOf(g[0])===0});if(i>=0)PRE[i]=g[1].map(function(x,j){return{id:"pre"+i+"_"+j,a:"c",m:AP[i].b,q:x[0],o:x[1],c:x[2],e:x[3]+" (base: apostila)"}})});
+var STORE_OK=(function(){try{localStorage.setItem("__t","1");var v=localStorage.getItem("__t")==="1";localStorage.removeItem("__t");return v}catch(e){return false}})();
+function bkOpen(){var code="";try{code=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}
+openSheet('<h3>💾 Backup do progresso</h3><p class="tag">'+(STORE_OK?"✅ Salvamento automático ativo neste navegador.":"⚠️ Este navegador está bloqueando o salvamento automático (aba anônima ou modo privado). Use o código abaixo para guardar seu progresso.")+'</p><p><b>1. Guardar:</b> copie o código e salve numa nota ou mande para você mesmo no WhatsApp.</p><textarea id="bkc" rows="4" readonly></textarea><button class="btn" id="bkcp">Copiar código</button><p></p><p><b>2. Restaurar:</b> cole aqui um código salvo.</p><textarea id="bki" rows="3" placeholder="Cole o código aqui"></textarea><button class="btn sec" id="bkr">Restaurar progresso</button><p class="tag" id="bkm"></p><button class="btn sec" id="bkx">Fechar</button>');
+$("bkc").value=code;$("bkx").onclick=closeSheet;
+$("bkcp").onclick=function(){var ta=$("bkc");ta.select();function fb(){try{document.execCommand("copy");$("bkm").textContent="Código copiado!"}catch(e){$("bkm").textContent="Toque e segure no texto para copiar."}}
+try{navigator.clipboard.writeText(code).then(function(){$("bkm").textContent="Código copiado!"},fb)}catch(e){fb()}};
+$("bkr").onclick=function(){try{var o=JSON.parse(decodeURIComponent(escape(atob($("bki").value.trim()))));if(!o||typeof o.done!=="object")throw 0;if(!confirm("Isto substitui o progresso deste aparelho. Continuar?"))return;S=o;S.st=S.st||{};S.gen=S.gen||{};S.seg=S.seg||{};S.cu=S.cu||[];save();$("cargo").value=S.cargo||"g";$("free").checked=!!S.free;closeSheet();home()}catch(e){$("bkm").textContent="Código inválido. Cole o código inteiro."}}}
 function mode(){return S.mode==="u"?"u":"m"}
 function nodes(){return mode()==="m"?mixedNodes():mode()==="a"?apNodes():units()}
 function mixedNodes(){var c=$("cargo").value,a=all().filter(function(x){return x.a==="c"||x.a===c}),g=[],ix={};
@@ -494,6 +504,7 @@ h+='<button class="node '+st+(go?" go":"")+'" style="transform:translateX('+OFF[
 $("path").innerHTML=h;
 var dd=Math.ceil((new Date(2027,0,24)-new Date())/864e5);
 $("info").innerHTML=$("cargo").value==="g"?"📅 <b>Prova: 24/01/2027</b> (tarde, 5h) · IDIB · 60 questões, 5 alternativas<br>⏳ Faltam <b>"+Math.max(dd,0)+" dias</b>. Inscrições até 21/12/2026.<br>⚖️ 40 questões gerais (peso 1) + 20 específicas (peso 2). Para passar: 50% do total, 1 ponto em cada disciplina geral e 2 nos específicos. Confira o item 14 do edital.":"ℹ️ O edital que você enviou é da GCM. Para Defesa Civil, o conteúdo ainda é geral: envie o edital para eu ajustar.";
+if(!STORE_OK)$("info").innerHTML+="<br>⚠️ Seu navegador não está salvando o progresso (aba anônima?). Use o 💾 Backup abaixo.";
 document.querySelectorAll(".node").forEach(function(b){b.onclick=function(){openUnit(us[+b.dataset.i],+b.dataset.i,us)}})}
 function openSheet(h){$("sh").innerHTML=h;$("sheet").classList.add("on")}
 function closeSheet(){$("sheet").classList.remove("on")}
@@ -525,11 +536,20 @@ $("les").innerHTML=h+'</div><div class="lf" id="lf"><div class="fbi"><button cla
 $("xx").onclick=function(){if(confirm("Sair? Você perde o progresso desta lição.")){$("les").classList.remove("on")}};
 document.querySelectorAll(".op").forEach(function(b){b.onclick=function(){if(L.checked)return;document.querySelectorAll(".op").forEach(function(o){o.classList.remove("sel")});b.classList.add("sel");L.sel=+b.dataset.i;$("chk").disabled=false}});
 L.checked=false;$("chk").onclick=check}
+async function explainErr(x,sel){var b=$("why"),s=null;try{s=await claude.use("sample")}catch(e){}
+if(!s){b.textContent="IA indisponível";return}
+b.disabled=true;b.textContent="Pensando...";
+try{var r=await s.json("Você é professor de concursos para Guarda Civil Municipal. Explique em português, de forma simples e em no máximo 5 linhas, por que a alternativa marcada pelo aluno está ERRADA (qual o erro de raciocínio ou a pegadinha) e por que a alternativa correta está certa. Questão: "+x.q+" Alternativas: "+x.o.map(function(o,i){return"ABCDE"[i]+") "+o}).join(" ")+" Marcada pelo aluno: "+"ABCDE"[sel]+". Correta: "+"ABCDE"[x.c]+". Explicação de apoio: "+(x.e||"")+". Responda SOMENTE com JSON no formato {\"explicacao\":\"texto\"}.",{cache:false});
+var tx=r&&(r.explicacao||r.e||(typeof r==="string"?r:""));if(!tx)throw 0;$("whyt").textContent="💡 "+tx;b.remove()}
+catch(e){b.disabled=false;b.textContent="Não deu certo. Tentar de novo"}}
 function check(){var x=L.x,ok=L.sel===x.c;L.checked=true;L.queue.shift();if(!/^ai/.test(String(x.id))){var s2=S.st[x.id]||{ok:0,er:0};if(ok)s2.ok++;else s2.er++;s2.last=ok;S.st[x.id]=s2;save()}
 document.querySelectorAll(".op").forEach(function(b){var v=+b.dataset.i;b.classList.remove("sel");if(v===x.c)b.classList.add("ok");else if(v===L.sel)b.classList.add("bad")});
 if(ok){L.solved++;beep(660,.12);setTimeout(function(){beep(880,.15)},120)}else{L.h--;L.mis++;L.queue.push(x);beep(200,.35);$("hr").textContent="❤️ "+Math.max(L.h,0)}
 var lf=$("lf");lf.className="lf "+(ok?"ok":"er");
-lf.innerHTML='<div class="fbi"><b>'+(ok?"✅ Correto! Continue assim!":"❌ Quase! Resposta certa: "+esc(x.o[x.c]))+"</b><p>"+esc(x.e||"")+'</p><button class="btn '+(ok?"":"er")+'" id="nx">Continuar</button></div>';
+var hasAI=typeof claude!=="undefined"&&claude&&typeof claude.use==="function";
+if(ok){lf.innerHTML='<div class="fbi"><b>✅ Correto! Continue assim!</b><p>'+esc(x.e||"")+'</p><button class="btn" id="nx">Continuar</button></div>'}
+else{lf.innerHTML='<div class="fbi"><b>❌ Não foi dessa vez</b><p class="why"><span class="tg">Você marcou</span><br>'+esc(x.o[L.sel])+'</p><p class="why"><span class="tg">Resposta correta</span><br><b>'+esc(x.o[x.c])+'</b></p><p class="why"><span class="tg">Por que errou</span><br>'+esc(x.e||"Releia o conteúdo deste tema e compare com a alternativa correta.")+'</p><p class="tag">Revise: '+esc(x.m)+'</p>'+(hasAI?'<button class="btn sec" id="why">🤔 Explicar o meu erro</button><p class="why" id="whyt"></p>':"")+'<button class="btn er" id="nx">Continuar</button></div>';
+if(hasAI)$("why").onclick=function(){explainErr(x,L.sel)}}
 $("nx").onclick=function(){if(L.h<=0)fail();else q()}}
 function fail(){$("les").innerHTML='<div class="big"><div class="em">💔</div><h1>Acabaram as vidas</h1><p>Sem problema, errar faz parte de aprender. Revise as dicas e tente de novo!</p><button class="btn" id="re">Tentar de novo</button><p></p><button class="btn sec" id="sa">Sair</button></div>';
 $("re").onclick=function(){lesson(L.u)};$("sa").onclick=function(){$("les").classList.remove("on")}}
@@ -550,6 +570,7 @@ $("cargo").onchange=function(){S.cargo=$("cargo").value;save();home()};
 $("free").onchange=function(){S.free=$("free").checked;save();home()};
 $("sheet").onclick=function(e){if(e.target===$("sheet"))closeSheet()};
 $("daily").onclick=function(){lesson(daily())};$("mdA").onclick=function(){S.mode="a";save();home()};$("mdM").onclick=function(){S.mode="m";save();home()};$("mdU").onclick=function(){S.mode="u";save();home()};
+$("bkb").onclick=bkOpen;
 home();
 </script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
